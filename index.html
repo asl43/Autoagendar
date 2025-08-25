@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoScheduler Pro</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            padding-top: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: #0056b3;
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .nav-tabs .nav-link {
+            color: #495057;
+            border: 1px solid transparent;
+            border-top-left-radius: .25rem;
+            border-top-right-radius: .25rem;
+            margin-bottom: -1px;
+            transition: all 0.3s ease;
+        }
+        .nav-tabs .nav-link.active {
+            color: #007bff;
+            background-color: #e9ecef;
+            border-color: #dee2e6 #dee2e6 #fff;
+            font-weight: bold;
+        }
+        .tab-content {
+            padding: 25px 15px;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-bottom-left-radius: .25rem;
+            border-bottom-right-radius: .25rem;
+            background-color: #fff;
+        }
+        .form-group label {
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            border-color: #007bff;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #004085;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            border-color: #6c757d;
+        }
+        .btn-secondary:hover {
+            background-color: #5a6268;
+            border-color: #545b62;
+        }
+        .code-output {
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #343a40;
+            white-space: pre-wrap; /* Garante que o texto quebre linhas */
+            word-wrap: break-word; /* Quebra palavras longas */
+            position: relative; /* Para o botão de copiar */
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: background-color 0.3s ease;
+        }
+        .copy-btn:hover {
+            background-color: #218838;
+        }
+        .alert-info {
+            background-color: #e0f7fa;
+            color: #007bb6;
+            border-color: #b3e5fc;
+        }
+        .method-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        .method-card:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-color: #007bff;
+        }
+        .method-card.selected {
+            background-color: #e7f3ff;
+            border-color: #007bff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        .method-card h5 {
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>AutoScheduler Pro</h2>
+
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" id="basic-config-tab" data-toggle="tab" href="#basic-config" role="tab" aria-controls="basic-config" aria-selected="true">Configuração Básica</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="automation-methods-tab" data-toggle="tab" href="#automation-methods" role="tab" aria-controls="automation-methods" aria-selected="false">Métodos de Automação</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="integration-api-tab" data-toggle="tab" href="#integration-api" role="tab" aria-controls="integration-api" aria-selected="false">Integração API/Seletores</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="monitoring-tab" data-toggle="tab" href="#monitoring" role="tab" aria-controls="monitoring" aria-selected="false">Monitoramento</a>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="myTabContent">
+            <div class="tab-pane fade show active" id="basic-config" role="tabpanel" aria-labelledby="basic-config-tab">
+                <form>
+                    <div class="form-group">
+                        <label for="targetUrl">URL do Site Alvo:</label>
+                        <input type="url" class="form-control" id="targetUrl" placeholder="Ex: https://hospital.com/agendamento" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="selectedDay">Dia Preferido:</label>
+                        <input type="date" class="form-control" id="selectedDay">
+                    </div>
+                    <div class="form-group">
+                        <label for="selectedTime">Horário Preferido (opcional, se um turno não for suficiente):</label>
+                        <input type="time" class="form-control" id="selectedTime">
+                    </div>
+                    <div class="form-group">
+                        <label for="selectedShift">Turno:</label>
+                        <select id="selectedShift" class="form-control">
+                            <option value="">Selecione o turno</option>
+                            <option value="primeiro">1º Turno</option>
+                            <option value="segundo">2º Turno</option>
+                            <option value="terceiro">3º Turno</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="selectedLocation">Local/Unidade (opcional):</label>
+                        <input type="text" class="form-control" id="selectedLocation" placeholder="Ex: Unidade Centro">
+                    </div>
+                    <div class="form-group">
+                        <label for="checkInterval">Intervalo de Verificação (segundos):</label>
+                        <input type="number" class="form-control" id="checkInterval" value="30" min="5" required>
+                        <small class="form-text text-muted">A frequência que o sistema verificará por vagas.</small>
+                    </div>
+
+                    <hr>
+                    <h5>Dados Pessoais (para preenchimento em formulários)</h5>
+                    <div class="form-group">
+                        <label for="fullName">Nome Completo:</label>
+                        <input type="text" class="form-control" id="fullName" value="Arnold Souza de Lima">
+                    </div>
+                    <div class="form-group">
+                        <label for="birthDate">Data de Nascimento:</label>
+                        <input type="date" class="form-control" id="birthDate" value="1979-08-19">
+                    </div>
+                    <div class="form-group">
+                        <label for="cpf">CPF:</label>
+                        <input type="text" class="form-control" id="cpf" value="660.668.242-87" placeholder="Ex: 123.456.789-00">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Telefone:</label>
+                        <input type="tel" class="form-control" id="phone" value="(92) 99321-6959" placeholder="Ex: (XX) XXXXX-XXXX">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">E-mail:</label>
+                        <input type="email" class="form-control" id="email" value="arnoldlima67@gmail.com" placeholder="Ex: seuemail@dominio.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Presets Rápidos:</label><br>
+                        <button type="button" class="btn btn-info btn-sm mr-2" onclick="loadPreset('medico')">Consulta Médica</button>
+                        <button type="button" class="btn btn-info btn-sm mr-2" onclick="loadPreset('dentista')">Dentista</button>
+                        <button type="button" class="btn btn-info btn-sm" onclick="loadPreset('detran')">Detran</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="tab-pane fade" id="automation-methods" role="tabpanel" aria-labelledby="automation-methods-tab">
+                <p class="alert alert-info">Selecione o método que você pretende usar para executar o script de automação.</p>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="method-card" data-method="puppeteer" onclick="selectMethod('puppeteer')">
+                            <h5>Puppeteer (Node.js)</h5>
+                            <p>Automação Headless ou com navegador. Requer Node.js instalado.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="method-card" data-method="selenium" onclick="selectMethod('selenium')">
+                            <h5>Selenium WebDriver</h5>
+                            <p>Suporta múltiplas linguagens (Python, Java, etc.). Mais robusto.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="method-card selected" data-method="tampermonkey" onclick="selectMethod('tampermonkey')">
+                            <h5>Tampermonkey (Extensão)</h5>
+                            <p>Scripts de usuário para rodar diretamente no seu navegador. Ideal para uso simples.</p>
+                        </div>
+                    </div>
+                     <div class="col-md-4">
+                        <div class="method-card" data-method="playwright" onclick="selectMethod('playwright')">
+                            <h5>Playwright (Node.js/Python)</h5>
+                            <p>Mais recente, suporta Chromium, Firefox e WebKit. Altamente capaz.</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="methodDetails" class="mt-4">
+                    </div>
+            </div>
+
+            <div class="tab-pane fade" id="integration-api" role="tabpanel" aria-labelledby="integration-api-tab">
+                <p class="alert alert-info">Preencha os seletores CSS para os elementos na página alvo. Use as ferramentas de desenvolvedor do seu navegador para inspecionar os elementos.</p>
+                <div class="form-group">
+                    <label for="dateSelector">Seletor do Campo Data:</label>
+                    <input type="text" class="form-control" id="dateSelector" placeholder="Ex: #dataConsulta ou input[name='data']" value="#dataConsulta">
+                    <small class="form-text text-muted">ID ou classe CSS do campo onde a data deve ser inserida.</small>
+                </div>
+                <div class="form-group">
+                    <label for="timeSelector">Seletor do Campo Horário/Turno:</label>
+                    <input type="text" class="form-control" id="timeSelector" placeholder="Ex: #horaConsulta ou select[id='horario']" value="#horaConsulta">
+                    <small class="form-text text-muted">ID ou classe CSS do campo onde o horário ou turno deve ser inserido/selecionado.</small>
+                </div>
+                <div class="form-group">
+                    <label for="submitSelector">Seletor do Botão Confirmar Agendamento (Antes dos dados pessoais):</label>
+                    <input type="text" class="form-control" id="submitSelector" placeholder="Ex: #btnConfirmar ou button[type='submit']" value="#btnConfirmar">
+                    <small class="form-text text-muted">Botão que avança para a etapa de dados pessoais.</small>
+                </div>
+
+                <hr>
+                <h5>Seletores de Campos de Dados Pessoais (Opcional, se o site solicitar)</h5>
+                <div class="form-group">
+                    <label for="nameSelector">Seletor do Campo Nome:</label>
+                    <input type="text" class="form-control" id="nameSelector" placeholder="Ex: #nomeCompleto">
+                </div>
+                <div class="form-group">
+                    <label for="birthDateSelector">Seletor do Campo Data de Nascimento:</label>
+                    <input type="text" class="form-control" id="birthDateSelector" placeholder="Ex: #dataNascimento">
+                </div>
+                <div class="form-group">
+                    <label for="cpfSelector">Seletor do Campo CPF:</label>
+                    <input type="text" class="form-control" id="cpfSelector" placeholder="Ex: #cpfInput">
+                </div>
+                <div class="form-group">
+                    <label for="phoneSelector">Seletor do Campo Telefone:</label>
+                    <input type="text" class="form-control" id="phoneSelector" placeholder="Ex: #telefone">
+                </div>
+                <div class="form-group">
+                    <label for="emailSelector">Seletor do Campo E-mail:</label>
+                    <input type="text" class="form-control" id="emailSelector" placeholder="Ex: #emailInput">
+                </div>
+                <div class="form-group">
+                    <label for="otpCodeSelector">Seletor do Campo Código de Verificação (OTP):</label>
+                    <input type="text" class="form-control" id="otpCodeSelector" placeholder="Ex: #codigoOTP ou #smsCode">
+                    <small class="form-text text-muted">Seletor do campo onde o código enviado por SMS/Email é inserido. O script PAUSARÁ para você digitar.</small>
+                </div>
+                <div class="form-group">
+                    <label for="otpSubmitSelector">Seletor do Botão Confirmar Código (OTP):</label>
+                    <input type="text" class="form-control" id="otpSubmitSelector" placeholder="Ex: #confirmarOTP">
+                    <small class="form-text text-muted">Seletor do botão que envia o código OTP.</small>
+                </div>
+                <div class="form-group">
+                    <label for="finalSubmitSelector">Seletor do Botão Finalizar Agendamento (Após dados/OTP):</label>
+                    <input type="text" class="form-control" id="finalSubmitSelector" placeholder="Ex: #btnFinalizar">
+                    <small class="form-text text-muted">Botão final que conclui o agendamento.</small>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="generateScript()">Gerar Script de Automação</button>
+                <div class="mt-4">
+                    <div class="code-output" id="generatedScript">
+                        <button class="copy-btn" onclick="copyScript()">Copiar Script</button>
+                        <pre id="scriptContent">// O script de automação será gerado aqui.</pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="monitoring" role="tabpanel" aria-labelledby="monitoring-tab">
+                <h4>Log de Atividades</h4>
+                <div class="code-output" style="max-height: 400px; overflow-y: auto;">
+                    <pre id="activityLog">Nenhuma atividade registrada ainda.</pre>
+                </div>
+                <button type="button" class="btn btn-secondary mt-3" onclick="clearLog()">Limpar Log</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+    <script>
+        let selectedAutomationMethod = 'tampermonkey'; // Default para Tampermonkey
+
+        // Mapeamento de turno para horário padrão (AJUSTE CONFORME NECESSÁRIO PARA O SEU SITE)
+        const shiftToTimeMap = {
+            'primeiro': '08:00', // Ex: 1º Turno = 08:00 AM
+            'segundo': '14:00', // Ex: 2º Turno = 02:00 PM
+            'terceiro': '20:00'  // Ex: 3º Turno = 08:00 PM
+        };
+
+        function logActivity(message) {
+            const logElement = document.getElementById('activityLog');
+            const now = new Date();
+            const timestamp = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+            logElement.innerHTML += `[${timestamp}] ${message}\n`;
+            logElement.scrollTop = logElement.scrollHeight; // Auto-scroll
+        }
+
+        function clearLog() {
+            document.getElementById('activityLog').innerHTML = 'Nenhuma atividade registrada ainda.\n';
+        }
+
+        function loadPreset(type) {
+            logActivity(`Carregando preset: ${type}`);
+            if (type === 'medico') {
+                document.getElementById('targetUrl').value = 'https://exemplo.com/agendamento-medico';
+                document.getElementById('dateSelector').value = '#data-consulta';
+                document.getElementById('timeSelector').value = '#horario-consulta';
+                document.getElementById('submitSelector').value = '#btn-agendar';
+                document.getElementById('checkInterval').value = '60';
+                document.getElementById('selectedShift').value = 'primeiro'; // Exemplo para preset
+                document.getElementById('selectedLocation').value = 'Clínica Central';
+                
+                // Dados pessoais para preset
+                document.getElementById('nameSelector').value = '#nomeCompleto';
+                document.getElementById('birthDateSelector').value = '#dataNascimento';
+                document.getElementById('cpfSelector').value = '#cpf';
+                document.getElementById('phoneSelector').value = '#telefone';
+                document.getElementById('emailSelector').value = '#email';
+                document.getElementById('otpCodeSelector').value = ''; // Pode não ter OTP
+                document.getElementById('otpSubmitSelector').value = '';
+                document.getElementById('finalSubmitSelector').value = '#btnFinalizarAgendamento';
+            } else if (type === 'dentista') {
+                document.getElementById('targetUrl').value = 'https://exemplo.com/dentista-online';
+                document.getElementById('dateSelector').value = 'input[name="data"]';
+                document.getElementById('timeSelector').value = 'select[id="horariosDisponiveis"]';
+                document.getElementById('submitSelector').value = 'button.btn-confirm';
+                document.getElementById('checkInterval').value = '45';
+                document.getElementById('selectedShift').value = 'segundo'; // Exemplo para preset
+                document.getElementById('selectedLocation').value = 'Consultório Alfa';
+
+                // Dados pessoais para preset
+                document.getElementById('nameSelector').value = 'input[name="nome"]';
+                document.getElementById('birthDateSelector').value = 'input[name="nascimento"]';
+                document.getElementById('cpfSelector').value = 'input[name="cpf"]';
+                document.getElementById('phoneSelector').value = 'input[name="celular"]';
+                document.getElementById('emailSelector').value = 'input[name="email"]';
+                document.getElementById('otpCodeSelector').value = '#inputCodigoSMS';
+                document.getElementById('otpSubmitSelector').value = '#btnVerificarSMS';
+                document.getElementById('finalSubmitSelector').value = 'button.finalizarAgendamento';
+            } else if (type === 'detran') {
+                document.getElementById('targetUrl').value = 'https://exemplo.gov.br/detran/agendamento';
+                document.getElementById('dateSelector').value = 'input#inputDate';
+                document.getElementById('timeSelector').value = '#selectTime';
+                document.getElementById('submitSelector').value = 'button#btnSubmit';
+                document.getElementById('checkInterval').value = '30';
+                document.getElementById('selectedShift').value = ''; // Detran talvez não tenha turno fixo
+                document.getElementById('selectedLocation').value = 'Posto Central';
+
+                // Dados pessoais para preset
+                document.getElementById('nameSelector').value = '#nomeCompletoCnh';
+                document.getElementById('birthDateSelector').value = '#dataNascCnh';
+                document.getElementById('cpfSelector').value = '#cpfCnh';
+                document.getElementById('phoneSelector').value = '#telefoneContato';
+                document.getElementById('emailSelector').value = '#emailContato';
+                document.getElementById('otpCodeSelector').value = '';
+                document.getElementById('otpSubmitSelector').value = '';
+                document.getElementById('finalSubmitSelector').value = '#confirmarFinal';
+            }
+        }
+
+        function selectMethod(method) {
+            selectedAutomationMethod = method;
+            logActivity(`Método de automação selecionado: ${method}`);
+
+            // Atualiza o estilo dos cartões para indicar o selecionado
+            document.querySelectorAll('.method-card').forEach(card => {
+                if (card.dataset.method === method) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+
+            showMethodDetails(method);
+        }
+
+        function showMethodDetails(method) {
+            const detailsDiv = document.getElementById('methodDetails');
+            let content = '';
+
+            switch (method) {
+                case 'puppeteer':
+                    content = `
+                        <h5>Puppeteer (Node.js)</h5>
+                        <p><strong>Descrição:</strong> Uma biblioteca Node.js que fornece uma API de alto nível para controlar o Chrome/Chromium via protocolo DevTools. Pode ser configurado para rodar em modo 'headless' (sem interface gráfica) ou com a interface visível.</p>
+                        <p><strong>Como Usar:</strong></p>
+                        <ol>
+                            <li>Instale Node.js no seu computador.</li>
+                            <li>Crie um projeto Node.js e instale o Puppeteer: <code>npm install puppeteer</code></li>
+                            <li>O script gerado abaixo deverá ser salvo em um arquivo <code>.js</code> (ex: <code>agendador.js</code>) e executado via terminal com <code>node agendador.js</code>.</li>
+                            <li>Para simular celular: no script gerado, você pode adicionar <code>await page.emulate(puppeteer.KnownDevices['iPhone X']);</code> após <code>await browser.newPage();</code></li>
+                        </ol>
+                        <div class="alert alert-warning"><strong>Atenção:</strong> Requer ambiente de desenvolvimento Node.js.</div>
+                    `;
+                    break;
+                case 'selenium':
+                    content = `
+                        <h5>Selenium WebDriver</h5>
+                        <p><strong>Descrição:</strong> Uma estrutura de automação portátil para testar aplicativos da web. O Selenium fornece uma ferramenta de reprodução para autores de testes sem a necessidade de aprender uma linguagem de script de teste. Possui suporte para várias linguagens como Python, Java, C#, etc.</p>
+                        <p><strong>Como Usar:</strong></p>
+                        <ol>
+                            <li>Instale a linguagem de programação de sua escolha (ex: Python).</li>
+                            <li>Instale a biblioteca Selenium para essa linguagem (ex: <code>pip install selenium webdriver-manager</code> para Python).</li>
+                            <li>Baixe o WebDriver para o seu navegador (ex: ChromeDriver para Chrome).</li>
+                            <li>O script gerado abaixo deverá ser salvo em um arquivo (ex: <code>agendador.py</code> para Python) e executado.</li>
+                            <li>Para simular celular: você pode configurar o User-Agent e o tamanho da janela via opções do WebDriver.</li>
+                        </ol>
+                        <div class="alert alert-warning"><strong>Atenção:</strong> Requer ambiente de desenvolvimento e drivers do navegador.</div>
+                    `;
+                    break;
+                case 'tampermonkey':
+                    content = `
+                        <h5>Tampermonkey (Extensão de Navegador)</h5>
+                        <p><strong>Descrição:</strong> Uma extensão popular para navegadores que permite executar "scripts de usuário" em páginas da web. É ideal para automações simples que rodam diretamente no seu navegador, sem necessidade de configurar um ambiente de desenvolvimento.</p>
+                        <p><strong>Como Usar:</strong></p>
+                        <ol>
+                            <li>Instale a extensão Tampermonkey no seu navegador (Chrome, Firefox, Edge, Safari, Opera, <strong>Kiwi Browser no Android</strong>).</li>
+                            <li>Clique no ícone do Tampermonkey, selecione "Create a new script..."</li>
+                            <li>O script gerado abaixo será copiado e colado neste novo script, substituindo o conteúdo padrão.</li>
+                            <li>Ajuste a linha <code>// @match https://exemplo.com/*</code> no cabeçalho do script para a URL exata do seu site de agendamento.</li>
+                            <li>Para rodar em celular: Use o <strong>Kiwi Browser no Android</strong>, que suporta extensões do Chrome Web Store, e siga os passos acima.</li>
+                        </ol>
+                        <div class="alert alert-info"><strong>Recomendado para uso em celular via Kiwi Browser no Android.</strong></div>
+                    `;
+                    break;
+                case 'playwright':
+                    content = `
+                        <h5>Playwright (Node.js/Python/.NET/Java)</h5>
+                        <p><strong>Descrição:</strong> Uma biblioteca de automação web desenvolvida pela Microsoft. Suporta Chromium, Firefox e WebKit (o motor do Safari), permitindo testar em diversos navegadores. Oferece capacidades de automação headless e com UI, e é rápido e confiável.</p>
+                        <p><strong>Como Usar:</strong></p>
+                        <ol>
+                            <li>Instale Node.js (ou Python, .NET, Java) no seu computador.</li>
+                            <li>Instale o Playwright: <code>npm install playwright</code> (ou <code>pip install playwright</code> para Python).</li>
+                            <li>O script gerado abaixo deverá ser salvo em um arquivo <code>.js</code> (ou <code>.py</code>, etc.) e executado.</li>
+                            <li>Para simular celular: Playwright possui uma API robusta para emulação de dispositivos móveis: <code>await page.setViewportSize({ width: 375, height: 812 }); await page.setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 13_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1.1 Mobile/15E148 Safari/604.1');</code></li>
+                        </ol>
+                        <div class="alert alert-warning"><strong>Atenção:</strong> Requer ambiente de desenvolvimento.</div>
+                    `;
+                    break;
+            }
+            detailsDiv.innerHTML = content;
+        }
+
+        function generateScript() {
+            const url = document.getElementById('targetUrl').value;
+            const dateSelector = document.getElementById('dateSelector').value;
+            const timeSelector = document.getElementById('timeSelector').value;
+            const submitSelector = document.getElementById('submitSelector').value; // Botão após data/hora
+
+            // Novos seletores de dados pessoais
+            const nameSelector = document.getElementById('nameSelector').value;
+            const birthDateSelector = document.getElementById('birthDateSelector').value;
+            const cpfSelector = document.getElementById('cpfSelector').value;
+            const phoneSelector = document.getElementById('phoneSelector').value;
+            const emailSelector = document.getElementById('emailSelector').value;
+            const otpCodeSelector = document.getElementById('otpCodeSelector').value;
+            const otpSubmitSelector = document.getElementById('otpSubmitSelector').value;
+            const finalSubmitSelector = document.getElementById('finalSubmitSelector').value; // Botão final
+
+            const preferredDay = document.getElementById('selectedDay').value;
+            let preferredTime = document.getElementById('selectedTime').value; // Pode ser vazio
+            const preferredShift = document.getElementById('selectedShift').value; // 'primeiro', 'segundo', 'terceiro'
+            const checkInterval = document.getElementById('checkInterval').value;
+
+            // Novos dados pessoais
+            const fullName = document.getElementById('fullName').value;
+            const birthDate = document.getElementById('birthDate').value;
+            const cpf = document.getElementById('cpf').value;
+            const phone = document.getElementById('phone').value;
+            const email = document.getElementById('email').value;
+
+
+            if (!url || !dateSelector || !timeSelector || !submitSelector || !checkInterval) {
+                alert('Por favor, preencha os campos obrigatórios nas abas de Configuração Básica e Integração API/Seletores.');
+                logActivity('Erro: Campos obrigatórios faltando.');
+                return;
+            }
+
+            // Lógica para determinar o horário final a ser usado, priorizando o horário específico sobre o turno
+            let finalTime = preferredTime;
+            if (!finalTime && preferredShift && shiftToTimeMap[preferredShift]) {
+                finalTime = shiftToTimeMap[preferredShift];
+                logActivity(`Usando horário do turno: ${finalTime} (${preferredShift})`);
+            } else if (!finalTime) {
+                logActivity('Nenhum horário específico ou turno definido. O script pode precisar de ajuste manual para o horário.');
+            } else {
+                logActivity(`Usando horário específico: ${finalTime}`);
+            }
+
+            let scriptContent = '';
+
+            switch (selectedAutomationMethod) {
+                case 'puppeteer':
+                    scriptContent = `
+const puppeteer = require('puppeteer');
+
+const config = {
+    url: '${url}',
+    dateSelector: '${dateSelector}',
+    timeSelector: '${timeSelector}',
+    submitSelector: '${submitSelector}', // Botão após data/hora
+    nameSelector: '${nameSelector}',
+    birthDateSelector: '${birthDateSelector}',
+    cpfSelector: '${cpfSelector}',
+    phoneSelector: '${phoneSelector}',
+    emailSelector: '${emailSelector}',
+    otpCodeSelector: '${otpCodeSelector}',
+    otpSubmitSelector: '${otpSubmitSelector}',
+    finalSubmitSelector: '${finalSubmitSelector}', // Botão final
+
+    preferredDay: '${preferredDay}',
+    preferredTime: '${finalTime}', // Horário final (específico ou do turno)
+    checkInterval: ${checkInterval} * 1000, // Milissegundos
+
+    // Dados Pessoais
+    fullName: '${fullName}',
+    birthDate: '${birthDate}',
+    cpf: '${cpf}',
+    phone: '${phone}',
+    email: '${email}'
+};
+
+async function scheduleAppointment() {
+    console.log('Iniciando tentativa de agendamento...');
+    let browser;
+    try {
+        browser = await puppeteer.launch({ headless: true }); // Mude para false para ver o navegador
+        const page = await browser.newPage();
+
+        // ** Para simular um celular (ex: iPhone X) **
+        // const devices = require('puppeteer/DeviceDescriptors');
+        // await page.emulate(devices['iPhone X']);
+        // ---------------------------------------------
+
+        await page.goto(config.url, { waitUntil: 'networkidle2' });
+
+        // Preenche a data e horário (Lógica existente)
+        const dateField = await page.$(config.dateSelector);
+        if (dateField) {
+            await dateField.type(config.preferredDay || new Date().toISOString().split('T')[0]);
+            await dateField.press('Enter');
+            console.log('Campo de data preenchido.');
+        } else { console.warn('Seletor de data não encontrado:', config.dateSelector); }
+
+        const timeField = await page.$(config.timeSelector);
+        if (timeField) {
+            const tagName = await page.evaluate(el => el.tagName, timeField);
+            if (tagName === 'SELECT') { await timeField.select(config.preferredTime); } else { await timeField.type(config.preferredTime); }
+            console.log('Campo de horário/turno preenchido.');
+        } else { console.warn('Seletor de horário/turno não encontrado:', config.timeSelector); }
+
+        // Clica no botão para avançar (se existir)
+        const submitButton = await page.$(config.submitSelector);
+        if (submitButton) {
+            await submitButton.click();
+            console.log('Botão de confirmar data/hora clicado. Aguardando nova página/seção...');
+            await page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 5000 }).catch(() => console.log('Navegação não ocorreu ou timeout.')); // Espera carregar a próxima página/seção
+        } else { console.warn('Seletor do botão de confirmar (data/hora) não encontrado:', config.submitSelector); }
+
+        // --- Preenchimento de Dados Pessoais ---
+        if (config.nameSelector && await page.$(config.nameSelector)) {
+            await page.type(config.nameSelector, config.fullName);
+            console.log('Nome preenchido.');
+        }
+        if (config.birthDateSelector && await page.$(config.birthDateSelector)) {
+            await page.type(config.birthDateSelector, config.birthDate);
+            console.log('Data de nascimento preenchida.');
+        }
+        if (config.cpfSelector && await page.$(config.cpfSelector)) {
+            await page.type(config.cpfSelector, config.cpf);
+            console.log('CPF preenchido.');
+        }
+        if (config.phoneSelector && await page.$(config.phoneSelector)) {
+            await page.type(config.phoneSelector, config.phone);
+            console.log('Telefone preenchido.');
+        }
+        if (config.emailSelector && await page.$(config.emailSelector)) {
+            await page.type(config.emailSelector, config.email);
+            console.log('E-mail preenchido.');
+        }
+
+        // --- Lógica de Código OTP (Requere intervenção manual no Puppeteer/Selenium simples) ---
+        if (config.otpCodeSelector && await page.$(config.otpCodeSelector)) {
+            console.log('\\n*** ATENÇÃO: É NECESSÁRIO INSERIR O CÓDIGO OTP MANUALMENTE! ***');
+            console.log('O script está pausado. Insira o código enviado para seu e-mail/SMS no campo.');
+            // Em um ambiente Puppeteer/Selenium, você precisaria de um input para o usuário
+            // ou uma forma de ler de um arquivo/API (mais complexo).
+            // Para este exemplo, o script vai tentar preencher se o código for fixo ou lido por fora.
+            // Para pausa real, Puppeteer não tem 'prompt' direto. Seria preciso um servidor/API.
+            // Aqui, o script apenas avisaria e falharia se não pudesse prosseguir.
+            // Para demonstração, vamos simular uma espera e falha se não for manual.
+            
+            // Para rodar headless sem interrupção manual, a leitura de OTP é complexa.
+            // Você precisaria de integração com APIs de SMS/Email (ex: twilio, gmail api).
+            // OU, para testes, inserir um código fixo se o site permitir.
+            // O ideal para automação robusta é uma API de OTP ou uma intervenção externa.
+            
+            // Se você precisa que PARE e ESPERE, isso é complexo em um script Node.js headless.
+            // Normalmente, você teria um loop que verifica até o campo estar preenchido,
+            // ou um servidor que receba o OTP e injete no navegador.
+            console.warn('Para OTPs automáticos, considere soluções avançadas ou insira manualmente.');
+            // O script continuará, mas o campo de OTP pode estar vazio se não for preenchido manualmente.
+        }
+
+        // Clica no botão de confirmar o código OTP (se existir)
+        if (config.otpSubmitSelector && await page.$(config.otpSubmitSelector)) {
+            await page.click(config.otpSubmitSelector);
+            console.log('Botão de confirmar OTP clicado.');
+            await page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 5000 }).catch(() => console.log('Navegação após OTP não ocorreu ou timeout.'));
+        }
+
+        // Clica no botão final de agendamento (se existir)
+        if (config.finalSubmitSelector && await page.$(config.finalSubmitSelector)) {
+            await page.click(config.finalSubmitSelector);
+            console.log('Botão final de agendamento clicado. Agendamento concluído (presumidamente)!');
+        } else {
+            console.warn('Seletor do botão final de agendamento não encontrado:', config.finalSubmitSelector);
+        }
+
+    } catch (error) {
+        console.error('Erro durante o agendamento:', error);
+    } finally {
+        if (browser) {
+            await browser.close();
+        }
+    }
+}
+
+// Executar a cada X segundos
+setInterval(scheduleAppointment, config.checkInterval);
+scheduleAppointment(); // Executa uma vez ao iniciar
+`;
+                    break;
+                case 'selenium':
+                    scriptContent = `
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from webdriver_manager.chrome import ChromeDriverManager
+import time
+from datetime import datetime
+
+config = {
+    'url': '${url}',
+    'date_selector': '${dateSelector}',
+    'time_selector': '${timeSelector}',
+    'submit_selector': '${submitSelector}', # Botão após data/hora
+    'name_selector': '${nameSelector}',
+    'birth_date_selector': '${birthDateSelector}',
+    'cpf_selector': '${cpfSelector}',
+    'phone_selector': '${phoneSelector}',
+    'email_selector': '${emailSelector}',
+    'otp_code_selector': '${otpCodeSelector}',
+    'otp_submit_selector': '${otpSubmitSelector}',
+    'final_submit_selector': '${finalSubmitSelector}', # Botão final
+
+    'preferred_day': '${preferredDay}',
+    'preferred_time': '${finalTime}', # Horário final (específico ou do turno)
+    'check_interval': ${checkInterval}, # Segundos
+
+    # Dados Pessoais
+    'full_name': '${fullName}',
+    'birth_date': '${birthDate}',
+    'cpf': '${cpf}',
+    'phone': '${phone}',
+    'email': '${email}'
+}
+
+def schedule_appointment():
+    print("Iniciando tentativa de agendamento...")
+    chrome_options = Options()
+    # chrome_options.add_argument("--headless") # Descomente para rodar sem interface gráfica
+    
+    # ** Para simular um celular **
+    # chrome_options.add_argument("--user-agent=Mozilla/5.0 (iPhone; CPU iPhone OS 13_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1.1 Mobile/15E148 Safari/604.1")
+    # chrome_options.add_argument("--window-size=375,812") # Tamanho de tela de um iPhone X
+    # ----------------------------
+
+    driver = None
+    try:
+        service = Service(ChromeDriverManager().install())
+        driver = webdriver.Chrome(service=service, options=chrome_options)
+        driver.get(config['url'])
+        time.sleep(2) # Espera a página carregar
+
+        # Preenche a data e horário (Lógica existente)
+        try:
+            date_field = WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.CSS_SELECTOR, config['date_selector'])))
+            date_to_fill = config['preferred_day'] if config['preferred_day'] else datetime.now().strftime("%Y-%m-%d")
+            date_field.send_keys(date_to_fill)
+            print(f"Campo de data preenchido: {date_to_fill}")
+        except Exception as e:
+            print(f"Aviso: Seletor de data não encontrado ou erro ao preencher: {config['date_selector']} - {e}")
+
+        try:
+            time_field = WebDriverWait(driver, 10).until(EC.presence_of_element_located((By.CSS_SELECTOR, config['time_selector'])))
+            if time_field.tag_name == 'select':
+                from selenium.webdriver.support.ui import Select
+                select = Select(time_field)
+                select.select_by_value(config['preferred_time'])
+            else:
+                time_field.send_keys(config['preferred_time'])
+            print(f"Campo de horário/turno preenchido: {config['preferred_time']}")
+        except Exception as e:
+            print(f"Aviso: Seletor de horário/turno não encontrado ou erro ao preencher: {config['time_selector']} - {e}")
+
+        # Clica no botão para avançar (se existir)
+        try:
+            submit_button = WebDriverWait(driver, 10).until(EC.element_to_be_clickable((By.CSS_SELECTOR, config['submit_selector'])))
+            submit_button.click()
+            print("Botão de confirmar data/hora clicado. Aguardando nova página/seção...")
+            time.sleep(3) # Pequena pausa para carregamento
+        except Exception as e:
+            print(f"Aviso: Seletor do botão de confirmar (data/hora) não encontrado ou erro: {config['submit_selector']} - {e}")
+
+        # --- Preenchimento de Dados Pessoais ---
+        if config['name_selector']:
+            try:
+                name_field = WebDriverWait(driver, 5).until(EC.presence_of_element_located((By.CSS_SELECTOR, config['name_selector'])))
+                name_field.send_keys(config['full_name'])
+                print("Nome preenchido.")
+            except Exception as e: print(f"Aviso: Seletor de nome não encontrado ou erro: {config['name_selector']} - {e}")
+        
+        if config['birth_date_selector']:
+            try:
+                birth_date_field = WebDriverWait(driver, 5).until(EC.presence_of_element_located((By.CSS_SELECTOR, config['birth_date_selector'])))
+                birth_date_field.send_keys(config['birth_date'])
+                print("Data de nascimento preenchida.")
+            except Exception as e: print(f"Aviso: Seletor de data de nascimento não encontrado ou erro: {config['birth_date_selector']} - {e}")
+        
+        if config['cpf_selector']:
+            try:
+                cpf_field = WebDriverWait(driver, 5).until(EC.presence_of_element_located((By.CSS_SELECTOR, config['cpf_selector'])))
+                cpf_field.send_keys(config['cpf'])
+                print("CPF preenchido.")
+            except Exception as e: print(f"Aviso: Seletor de CPF não encontrado ou erro: {config['cpf_selector']} - {e}")
+        
+        if config['phone_selector']:
+            try:
+                phone_field = WebDriverWait(driver, 5).until(EC.presence_of_element_located((By.CSS_SELECTOR, config['phone_selector'])))
+                phone_field.send_keys(config['phone'])
+                print("Telefone preenchido.")
+            except Exception as e: print(f"Aviso: Seletor de telefone não encontrado ou erro: {config['phone_selector']} - {e}")
+        
+        if config['email_selector']:
+            try:
+                email_field = WebDriverWait(driver, 5).until(EC.presence_of_element_located((By.CSS_SELECTOR, config['email_selector'])))
+                email_field.send_keys(config['email'])
+                print("E-mail preenchido.")
+            except Exception as e: print(f"Aviso: Seletor de e-mail não encontrado ou erro: {config['email_selector']} - {e}")
+
+        # --- Lógica de Código OTP (Requere intervenção manual) ---
+        if config['otp_code_selector']:
+            try:
+                otp_field = WebDriverWait(driver, 5).until(EC.presence_of_element_located((By.CSS_SELECTOR, config['otp_code_selector'])))
+                print("\\n*** ATENÇÃO: É NECESSÁRIO INSERIR O CÓDIGO OTP MANUALMENTE NO CAMPO! ***")
+                input("Pressione Enter após inserir o código OTP no navegador...") # PAUSA O SCRIPT AQUI
+                # Em um ambiente sem interface (headless), isso não funcionaria.
+                # Para automação real, você precisaria de integração com APIs de SMS/Email.
+                # Ou, para testes, definir um código fixo se o site permitir.
+                
+                # Clica no botão de confirmar o código OTP (se existir)
+                if config['otp_submit_selector']:
+                    otp_submit_button = WebDriverWait(driver, 5).until(EC.element_to_be_clickable((By.CSS_SELECTOR, config['otp_submit_selector'])))
+                    otp_submit_button.click()
+                    print("Botão de confirmar OTP clicado.")
+                    time.sleep(3) # Pausa para carregamento após OTP
+            except Exception as e:
+                print(f"Aviso: Seletor de código OTP não encontrado ou erro: {config['otp_code_selector']} - {e}")
+
+        # Clica no botão final de agendamento (se existir)
+        if config['final_submit_selector']:
+            try:
+                final_submit_button = WebDriverWait(driver, 10).until(EC.element_to_be_clickable((By.CSS_SELECTOR, config['final_submit_selector'])))
+                final_submit_button.click()
+                print("Botão final de agendamento clicado. Agendamento concluído (presumidamente)!")
+            except Exception as e:
+                print(f"Aviso: Seletor do botão final de agendamento não encontrado ou erro: {config['final_submit_selector']} - {e}")
+        
+        print("Tentativa de agendamento concluída.")
+
+    except Exception as e:
+        print(f"Erro geral durante o agendamento: {e}")
+    finally:
+        if driver:
+            driver.quit()
+
+# Executar a cada X segundos
+while True:
+    schedule_appointment()
+    time.sleep(config['check_interval'])
+`;
+                    break;
+                case 'tampermonkey':
+                    scriptContent = `
+// ==UserScript==
+// @name         AutoScheduler Pro - Tampermonkey Script com Dados Pessoais e OTP Manual
+// @namespace    http://tampermonkey.net/
+// @version      1.1
+// @description  Automação de agendamento gerada pelo AutoScheduler Pro, com preenchimento de dados pessoais e pausa para OTP.
+// @author       AutoScheduler Pro
+// @match        ${url.replace('https://', 'https://*.').replace('http://', 'http://*.')}*
+// @grant        none
+// ==/UserScript==
+
+(function() {
+    'use strict';
+
+    // Configurações (preenchidas a partir da sua interface HTML)
+    const config = {
+        url: '${url}',
+        dateSelector: '${dateSelector}',
+        timeSelector: '${timeSelector}',
+        submitSelector: '${submitSelector}', // Botão após data/hora
+        
+        // Novos seletores de dados pessoais
+        nameSelector: '${nameSelector}',
+        birthDateSelector: '${birthDateSelector}',
+        cpfSelector: '${cpfSelector}',
+        phoneSelector: '${phoneSelector}',
+        emailSelector: '${emailSelector}',
+        otpCodeSelector: '${otpCodeSelector}',
+        otpSubmitSelector: '${otpSubmitSelector}',
+        finalSubmitSelector: '${finalSubmitSelector}', // Botão final de agendamento
+
+        preferredDay: '${preferredDay}', // Formato YYYY-MM-DD
+        preferredTime: '${finalTime}', // Horário final (específico ou do turno)
+        checkInterval: ${checkInterval} * 1000, // Milissegundos
+
+        // Dados Pessoais
+        fullName: '${fullName}',
+        birthDate: '${birthDate}', // Formato YYYY-MM-DD
+        cpf: '${cpf}',
+        phone: '${phone}',
+        email: '${email}'
+    };
+
+    function logTampermonkey(message) {
+        console.log(\`[AutoScheduler TM] \${message}\`);
+    }
+
+    // Função auxiliar para preencher campos
+    function fillField(selector, value, fieldName) {
+        if (selector && value) {
+            const field = document.querySelector(selector);
+            if (field) {
+                field.value = value;
+                // Dispara eventos para garantir que o site reaja à mudança
+                field.dispatchEvent(new Event('change', { bubbles: true }));
+                field.dispatchEvent(new Event('input', { bubbles: true }));
+                logTampermonkey(\`Campo '\${fieldName}' preenchido.\`);
+                return true;
+            } else {
+                logTampermonkey(\`Aviso: Seletor '\${fieldName}' não encontrado: \${selector}\`);
+            }
+        }
+        return false;
+    }
+
+    // Função auxiliar para clicar em botões
+    function clickButton(selector, buttonName) {
+        if (selector) {
+            const button = document.querySelector(selector);
+            if (button) {
+                button.click();
+                logTampermonkey(\`Botão '\${buttonName}' clicado.\`);
+                return true;
+            } else {
+                logTampermonkey(\`Aviso: Botão '\${buttonName}' não encontrado: \${selector}\`);
+            }
+        }
+        return false;
+    }
+
+    // Guarda o estado para saber se precisa de OTP
+    let otpRequiredState = false; 
+    let checkIntervalId; // Para poder pausar o intervalo principal
+
+    async function tentarAgendamento() {
+        if (!window.location.href.startsWith(config.url.replace('*', ''))) {
+            logTampermonkey('Não estamos na página de agendamento correta. Aguardando...');
+            return;
+        }
+
+        // --- Etapa 1: Preencher Data e Horário ---
+        const dateField = document.querySelector(config.dateSelector);
+        const timeField = document.querySelector(config.timeSelector);
+        const submitButton = document.querySelector(config.submitSelector);
+
+        if (dateField && timeField && submitButton && !otpRequiredState) { // Só executa se não estiver esperando OTP
+            logTampermonkey('Elementos de agendamento (Data/Hora) encontrados. Tentando preencher...');
+
+            let dateToEnter = config.preferredDay;
+            if (!dateToEnter) { dateToEnter = new Date().toISOString().split('T')[0]; } // Data atual
+
+            fillField(config.dateSelector, dateToEnter, 'Data');
+            
+            if (timeField.tagName === 'SELECT') { 
+                const optionFound = Array.from(timeField.options).find(
+                    opt => opt.value === config.preferredTime || opt.textContent.includes(config.preferredTime)
+                );
+                if (optionFound) {
+                    timeField.value = optionFound.value;
+                    timeField.dispatchEvent(new Event('change', { bubbles: true }));
+                    timeField.dispatchEvent(new Event('input', { bubbles: true }));
+                    logTampermonkey(\`Horário/Turno (select) selecionado: \${optionFound.value}\`);
+                } else {
+                    logTampermonkey(\`Aviso: Opção de horário/turno "\${config.preferredTime}" não encontrada no select.\`);
+                }
+            } else { // Input de texto
+                fillField(config.timeSelector, config.preferredTime, 'Horário/Turno');
+            }
+
+            // Pequeno atraso para garantir que a UI do site tenha tempo de reagir
+            await new Promise(resolve => setTimeout(resolve, 500)); 
+            
+            // Clicar no botão para avançar (ex: para a tela de dados pessoais)
+            if (clickButton(config.submitSelector, 'Confirmar Data/Hora')) {
+                logTampermonkey('Aguardando carregamento da próxima etapa...');
+                // Pode ser necessário esperar a URL mudar ou um elemento aparecer.
+                // Para Tampermonkey, é mais comum a próxima tela carregar rapidamente.
+            }
+
+        } else if (otpRequiredState) {
+            logTampermonkey('Aguardando inserção manual do código OTP...');
+            // O script não fará nada aqui, ele está esperando a intervenção do usuário
+            // para preencher o OTP e clicar no botão de OTP.
+        } else {
+             // Caso não encontre os campos da primeira etapa e não esteja em estado de OTP
+             logTampermonkey('Elementos da primeira etapa (Data/Hora) não encontrados ou já processados.');
+        }
+
+        // --- Etapa 2: Preencher Dados Pessoais ---
+        // Verifica se os campos de dados pessoais estão presentes e preenche
+        // Esta parte pode rodar se a página já avançou para a etapa de dados
+        if (document.querySelector(config.nameSelector) && !otpRequiredState) { // Só preenche se não estiver esperando OTP
+            logTampermonkey('Detectada tela de Dados Pessoais. Preenchendo...');
+            fillField(config.nameSelector, config.fullName, 'Nome Completo');
+            fillField(config.birthDateSelector, config.birthDate, 'Data de Nascimento');
+            fillField(config.cpfSelector, config.cpf, 'CPF');
+            fillField(config.phoneSelector, config.phone, 'Telefone');
+            fillField(config.emailSelector, config.email, 'E-mail');
+
+            await new Promise(resolve => setTimeout(resolve, 500)); // Pequeno atraso
+
+            // Clica no botão final DEPOIS de preencher os dados pessoais, SE HOUVER UM ESPECÍFICO
+            // Se o botão final for o mesmo do submitSelector, ele já foi clicado.
+            // Isso assume que o "finalSubmitSelector" é para confirmar os dados pessoais, ou finalizar tudo.
+            if (config.finalSubmitSelector && document.querySelector(config.finalSubmitSelector)) {
+                if (clickButton(config.finalSubmitSelector, 'Finalizar Agendamento (após dados)')) {
+                    logTampermonkey('Botão final de agendamento clicado. Verificando por OTP...');
+                    // Após clicar no botão final, pode vir a tela de OTP
+                    // Define o estado para aguardar OTP na próxima verificação
+                    otpRequiredState = true; 
+                    if (checkIntervalId) clearInterval(checkIntervalId); // Pausa o intervalo principal
+                    checkIntervalId = setInterval(waitForOtpManualInput, 1000); // Inicia um intervalo mais rápido para o OTP
+                }
+            } else {
+                 logTampermonkey('Aviso: Botão final de agendamento (após dados) não encontrado ou não configurado.');
+                 // Se não tem botão final específico, mas tem OTP, vamos para a checagem de OTP
+                 if(config.otpCodeSelector && document.querySelector(config.otpCodeSelector)){
+                    otpRequiredState = true; 
+                    if (checkIntervalId) clearInterval(checkIntervalId);
+                    checkIntervalId = setInterval(waitForOtpManualInput, 1000);
+                 }
+            }
+        }
+        
+        // --- Etapa 3: Lógica de Código OTP (Requere intervenção manual) ---
+        // Esta parte é chamada pelo intervalo dedicado a OTP (waitForOtpManualInput)
+        // ou se o processo natural da página o levar a esta tela.
+        if (config.otpCodeSelector && document.querySelector(config.otpCodeSelector) && !otpRequiredState) {
+            logTampermonkey('*** Detectado campo de Código de Verificação (OTP)! ***');
+            logTampermonkey('Por favor, insira o código recebido por SMS/E-mail no campo.');
+            logTampermonkey('O script fará uma PAUSA e aguardará sua intervenção.');
+            
+            // Pausa o intervalo principal e inicia um para monitorar o OTP
+            otpRequiredState = true;
+            if (checkIntervalId) clearInterval(checkIntervalId); // Pausa o intervalo principal
+            checkIntervalId = setInterval(waitForOtpManualInput, 1000); // Inicia um intervalo mais rápido para o OTP
+
+            // Cria um alerta visual para o usuário
+            alert('AutoScheduler Pro: Por favor, insira o Código de Verificação (OTP) agora!');
+
+        } else if (otpRequiredState) {
+            logTampermonkey('Aguardando inserção manual do código OTP...');
+        }
+    }
+
+    async function waitForOtpManualInput() {
+        const otpField = document.querySelector(config.otpCodeSelector);
+        const otpSubmitBtn = document.querySelector(config.otpSubmitSelector);
+
+        if (otpField && otpSubmitBtn) {
+            if (otpField.value.length >= 4) { // Assume um OTP de no mínimo 4 dígitos. Ajuste conforme necessário.
+                logTampermonkey('Código OTP detectado no campo. Tentando confirmar...');
+                if (clickButton(config.otpSubmitSelector, 'Confirmar Código OTP')) {
+                    logTampermonkey('Botão de confirmar OTP clicado. Agendamento finalizando...');
+                    otpRequiredState = false; // Sai do estado de OTP
+                    if (checkIntervalId) clearInterval(checkIntervalId); // Para o intervalo do OTP
+                    checkIntervalId = setInterval(tentarAgendamento, config.checkInterval); // Retoma o intervalo principal
+                    // Uma pequena pausa para a página reagir à submissão do OTP
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                    // Após OTP, pode haver um botão final ou o agendamento já estar confirmado
+                    if (config.finalSubmitSelector && document.querySelector(config.finalSubmitSelector)) {
+                         clickButton(config.finalSubmitSelector, 'Botão Finalizar (pós-OTP)');
+                         logTampermonkey('Agendamento finalizado (presumidamente)!');
+                    } else {
+                         logTampermonkey('Aviso: Botão final não encontrado após OTP. Verifique a URL para confirmação.');
+                    }
+                } else {
+                    logTampermonkey('Erro ao clicar no botão de confirmar OTP. Tente novamente.');
+                }
+            } else {
+                logTampermonkey('Código OTP ainda não preenchido ou muito curto. Aguardando...');
+            }
+        } else {
+            logTampermonkey('Aviso: Campo ou botão de OTP não encontrados, ou já processados.');
+            otpRequiredState = false; // Sai do estado de OTP se os elementos sumirem
+            if (checkIntervalId) clearInterval(checkIntervalId);
+            checkIntervalId = setInterval(tentarAgendamento, config.checkInterval);
+        }
+    }
+
+    // Executar a função de agendamento no intervalo definido inicialmente
+    logTampermonkey(\`Agendador iniciado. Verificando a cada \${config.checkInterval / 1000} segundos.\`);
+    checkIntervalId = setInterval(tentarAgendamento, config.checkInterval);
+
+    // Adicionar um botão flutuante para teste manual, se desejar
+    const testButton = document.createElement('button');
+    testButton.textContent = '🤖 AutoScheduler Teste';
+    testButton.style.cssText = \`
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 99999;
+        background-color: #007bff;
+        color: white;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    \`;
+    testButton.onclick = tentarAgendamento;
+    document.body.appendChild(testButton);
+
+})();
+`;
+                    break;
+                case 'playwright':
+                    scriptContent = `
+const { chromium } = require('playwright'); // ou 'firefox', 'webkit'
+
+const config = {
+    url: '${url}',
+    dateSelector: '${dateSelector}',
+    timeSelector: '${timeSelector}',
+    submitSelector: '${submitSelector}', // Botão após data/hora
+    nameSelector: '${nameSelector}',
+    birthDateSelector: '${birthDateSelector}',
+    cpfSelector: '${cpfSelector}',
+    phoneSelector: '${phoneSelector}',
+    emailSelector: '${emailSelector}',
+    otpCodeSelector: '${otpCodeSelector}',
+    otpSubmitSelector: '${otpSubmitSelector}',
+    finalSubmitSelector: '${finalSubmitSelector}', // Botão final
+
+    preferredDay: '${preferredDay}',
+    preferredTime: '${finalTime}', // Horário final (específico ou do turno)
+    checkInterval: ${checkInterval} * 1000, // Milissegundos
+
+    // Dados Pessoais
+    fullName: '${fullName}',
+    birthDate: '${birthDate}',
+    cpf: '${cpf}',
+    phone: '${phone}',
+    email: '${email}'
+};
+
+async function scheduleAppointment() {
+    console.log('Iniciando tentativa de agendamento...');
+    let browser;
+    try {
+        browser = await chromium.launch({ headless: true }); // Mude para false para ver o navegador
+        const page = await browser.newPage();
+
+        // ** Para simular um celular (ex: iPhone X) **
+        // await page.setViewportSize({ width: 375, height: 812 }); // Tamanho da tela
+        // await page.setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 13_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1.1 Mobile/15E148 Safari/604.1'); // User Agent
+        // ---------------------------------------------
+
+        await page.goto(config.url, { waitUntil: 'domcontentloaded' }); // ou 'networkidle'
+
+        // Preenche a data e horário (Lógica existente)
+        const dateField = page.locator(config.dateSelector);
+        if (config.dateSelector && await dateField.isVisible()) {
+            let dateToEnter = config.preferredDay;
+            if (!dateToEnter) { dateToEnter = new Date().toISOString().split('T')[0]; }
+            await dateField.fill(dateToEnter);
+            console.log('Campo de data preenchido.');
+        } else { console.warn('Seletor de data não encontrado ou invisível:', config.dateSelector); }
+
+        const timeField = page.locator(config.timeSelector);
+        if (config.timeSelector && await timeField.isVisible()) {
+            const tagName = await timeField.evaluate(el => el.tagName);
+            if (tagName === 'SELECT') { await timeField.selectOption(config.preferredTime); } else { await timeField.fill(config.preferredTime); }
+            console.log('Campo de horário/turno preenchido.');
+        } else { console.warn('Seletor de horário/turno não encontrado ou invisível:', config.timeSelector); }
+
+        // Clica no botão para avançar (se existir)
+        const submitButton = page.locator(config.submitSelector);
+        if (config.submitSelector && await submitButton.isVisible()) {
+            await submitButton.click();
+            console.log('Botão de confirmar data/hora clicado. Aguardando nova página/seção...');
+            await page.waitForLoadState('domcontentloaded').catch(() => console.log('Nova página/seção não carregou ou timeout.'));
+        } else { console.warn('Seletor do botão de confirmar (data/hora) não encontrado ou invisível:', config.submitSelector); }
+
+        // --- Preenchimento de Dados Pessoais ---
+        if (config.nameSelector && await page.locator(config.nameSelector).isVisible()) {
+            await page.locator(config.nameSelector).fill(config.fullName);
+            console.log('Nome preenchido.');
+        }
+        if (config.birthDateSelector && await page.locator(config.birthDateSelector).isVisible()) {
+            await page.locator(config.birthDateSelector).fill(config.birthDate);
+            console.log('Data de nascimento preenchida.');
+        }
+        if (config.cpfSelector && await page.locator(config.cpfSelector).isVisible()) {
+            await page.locator(config.cpfSelector).fill(config.cpf);
+            console.log('CPF preenchido.');
+        }
+        if (config.phoneSelector && await page.locator(config.phoneSelector).isVisible()) {
+            await page.locator(config.phoneSelector).fill(config.phone);
+            console.log('Telefone preenchido.');
+        }
+        if (config.emailSelector && await page.locator(config.emailSelector).isVisible()) {
+            await page.locator(config.emailSelector).fill(config.email);
+            console.log('E-mail preenchido.');
+        }
+
+        // --- Lógica de Código OTP (Requere intervenção manual no Playwright simples) ---
+        if (config.otpCodeSelector && await page.locator(config.otpCodeSelector).isVisible()) {
+            console.log('\\n*** ATENÇÃO: É NECESSÁRIO INSERIR O CÓDIGO OTP MANUALMENTE! ***');
+            console.log('O script está pausado. Insira o código enviado para seu e-mail/SMS no campo.');
+            // No Playwright headless, para pausar, você precisaria de um servidor externo
+            // para receber o OTP e injetar no navegador, ou um script de testes interativo.
+            // Aqui, ele continuaria sem preencher se o código não for fornecido externamente.
+            // Para testes com navegador visível, você pode preencher manualmente.
+            await new Promise(resolve => setTimeout(resolve, 60000)); // Espera 60 segundos (ajuste)
+            // Ou use page.pause() para depuração interativa
+            // await page.pause();
+        }
+
+        // Clica no botão de confirmar o código OTP (se existir)
+        if (config.otpSubmitSelector && await page.locator(config.otpSubmitSelector).isVisible()) {
+            await page.locator(config.otpSubmitSelector).click();
+            console.log('Botão de confirmar OTP clicado.');
+            await page.waitForLoadState('domcontentloaded').catch(() => console.log('Navegação após OTP não ocorreu ou timeout.'));
+        }
+
+        // Clica no botão final de agendamento (se existir)
+        if (config.finalSubmitSelector && await page.locator(config.finalSubmitSelector).isVisible()) {
+            await page.locator(config.finalSubmitSelector).click();
+            console.log('Botão final de agendamento clicado. Agendamento concluído (presumidamente)!');
+        } else {
+            console.warn('Seletor do botão final de agendamento não encontrado ou invisível:', config.finalSubmitSelector);
+        }
+
+    } catch (error) {
+        console.error('Erro durante o agendamento:', error);
+    } finally {
+        if (browser) {
+            await browser.close();
+        }
+    }
+}
+
+// Executar a cada X segundos
+setInterval(scheduleAppointment, config.checkInterval);
+scheduleAppointment(); // Executa uma vez ao iniciar
+`;
+                    break;
+            }
+
+            document.getElementById('scriptContent').textContent = scriptContent;
+            logActivity(`Script ${selectedAutomationMethod} gerado com sucesso.`);
+        }
+
+        function copyScript() {
+            const scriptContent = document.getElementById('scriptContent').textContent;
+            navigator.clipboard.writeText(scriptContent).then(() => {
+                alert('Script copiado para a área de transferência!');
+                logActivity('Script copiado.');
+            }).catch(err => {
+                console.error('Falha ao copiar script: ', err);
+                alert('Erro ao copiar script. Por favor, copie manualmente.');
+            });
+        }
+
+        // Carrega os detalhes do método selecionado ao carregar a página
+        document.addEventListener('DOMContentLoaded', () => {
+            selectMethod('tampermonkey'); // Garante que Tampermonkey seja o padrão inicial e mostre seus detalhes
+        });
+    </script>
+</body>
+</html>
